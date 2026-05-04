@@ -1,6 +1,6 @@
 # ────────────────────────────────────────────────────
 #  WorkflowOS — Digital Approval Workflow System
-#  Backend: SQLite + Prisma  |  Frontend: React + Vite
+#  Backend: Node.js, Express 4  |  Frontend: React + Vite
 # ────────────────────────────────────────────────────
 
 **Zero external dependencies — runs entirely on SQLite (file-based).**
