@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# SQLite database files — generated locally, not committed
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build output
+dist/
+build/
+
+# Prisma generated client (regenerated via `prisma generate`)
+# Uncomment the line below if you want to exclude it from the repo:
+# node_modules/.prisma/

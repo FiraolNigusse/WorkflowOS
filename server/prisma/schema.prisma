@@ -1,0 +1,88 @@
+// prisma/schema.prisma
+//
+// This schema exactly mirrors the previous Mongoose models:
+//   User  →  was models/User.js
+//   Request  →  was models/Request.js
+//   WorkflowHistory  →  was models/WorkflowHistory.js
+//
+// Key design decisions:
+//   • String IDs (cuid) — frontend already receives string IDs
+//   • Role / Status / Stage / Priority stored as plain Strings so that
+//     the existing constants/workflow.js values ("In Review", etc.) work
+//     without renaming — validated at the route layer via express-validator
+//   • tags stored as a JSON string because SQLite has no array type;
+//     the serialiser in utils/serialize.js parses it before sending responses
+//   • WorkflowHistory cascade-deletes when its parent Request is deleted
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── User ─────────────────────────────────────────────────────────────────────
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String                        // bcrypt hash
+  role      String   @default("Requester")// "Requester"|"Reviewer"|"Approver"|"Admin"
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  requestsCreated   Request[]         @relation("RequestCreator")
+  reviewedRequests  Request[]         @relation("RequestReviewer")
+  approvedRequests  Request[]         @relation("RequestApprover")
+  historyActions    WorkflowHistory[]
+}
+
+// ─── Request ──────────────────────────────────────────────────────────────────
+model Request {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  stage       String   @default("Request") // "Request"|"Review"|"Approve"|"Archive"
+  status      String   @default("Pending") // "Pending"|"In Review"|"Approved"|"Rejected"|"Archived"
+  priority    String   @default("Medium")  // "Low"|"Medium"|"High"|"Critical"
+  tags        String   @default("[]")      // JSON array serialised as string
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Creator (required)
+  createdById        String
+  createdBy          User     @relation("RequestCreator",  fields: [createdById],        references: [id])
+
+  // Reviewer assigned when status moves to "In Review" (optional)
+  assignedReviewerId String?
+  assignedReviewer   User?    @relation("RequestReviewer", fields: [assignedReviewerId], references: [id])
+
+  // Approver assigned when approved/rejected (optional)
+  assignedApproverId String?
+  assignedApprover   User?    @relation("RequestApprover", fields: [assignedApproverId], references: [id])
+
+  // Audit trail
+  history     WorkflowHistory[]
+}
+
+// ─── WorkflowHistory ──────────────────────────────────────────────────────────
+// Immutable audit log — one row per status transition.
+// Cascade-deletes when the parent Request is removed.
+model WorkflowHistory {
+  id         String   @id @default(cuid())
+  fromStatus String?                       // null on initial creation
+  toStatus   String
+  comment    String?
+  createdAt  DateTime @default(now())      // event timestamp — no updatedAt needed
+
+  requestId  String
+  request    Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  actorId    String
+  actor      User     @relation(fields: [actorId],   references: [id])
+}

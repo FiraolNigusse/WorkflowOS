@@ -1,0 +1,36 @@
+/* ── Admin Users Page ────────────────────────────────────── */
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+.users-table th {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+.users-table td {
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+.users-table tr:last-child td { border-bottom: none; }
+.users-table tr:hover td {
+  background: var(--color-surface-2);
+}
+.row-inactive td { opacity: 0.45; }
+
+.td-name  { font-weight: 600; color: var(--color-text-primary); }
+.td-email { font-size: var(--font-size-xs); }
+
+.role-select {
+  padding: 5px 10px;
+  font-size: var(--font-size-xs);
+  width: auto;
+  min-width: 120px;
+}
